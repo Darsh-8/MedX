@@ -1,212 +1,92 @@
-<h1 align="center"> MedX </h1>
-<p align="center"> Empowering Health Decisions with AI-Driven Diagnostics </p>
+# MedX
 
-<p align="center">
-  <img alt="Build" src="https://img.shields.io/badge/Build-Passing-brightgreen?style=for-the-badge">
-  <img alt="Issues" src="https://img.shields.io/badge/Issues-0%20Open-blue?style=for-the-badge">
-  <img alt="Contributions" src="https://img.shields.io/badge/Contributions-Welcome-orange?style=for-the-badge">
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge">
-</p>
-<!-- 
-  **Note:** These are static placeholder badges. Replace them with your project's actual badges.
-  You can generate your own at https://shields.io
--->
+**This is an earlier version.** The latest code is not in this repo yet. The [case study](https://darshthakkar.tech/medx) describes the latest version, and this page describes the code here.
 
----
+A web demo that predicts diabetes, heart attack risk, Parkinson's disease, brain tumors and skin cancer. Five trained models run behind one Django API. Yash Joshi and I built it for a GeeksforGeeks and Vultr hackathon in late 2024. I led the project and built the backend.
 
-## Table of Contents
-- [⭐ Overview](#-overview)
-- [✨ Key Features](#-key-features)
-- [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
-- [🚀 Getting Started](#-getting-started)
-- [🔧 Usage](#-usage)
-- [🤝 Contributing](#-contributing)
-- [📝 License](#-license)
+**MedX is an AI demo, not a medical device.** Do not use it to make health decisions, and do not enter real health data. The page currently sends the values and images you submit to a hosted copy, even when you run it on your own computer, because `script.js` has a fixed address.
 
----
+## What it does
 
-## ⭐ Overview
+You pick a condition, fill in the values or upload an image, and get a prediction. Each condition has its own POST endpoint:
 
-MedX is an innovative, AI-powered platform designed to provide accessible and preliminary diagnostic insights for a range of critical medical conditions.
+| Condition | Endpoint | Input | Model | Reply |
+| --- | --- | --- | --- | --- |
+| Diabetes | `/diabetes-prediction/` | 8 values | SVM | 0 or 1 (1 means diabetes) |
+| Heart attack risk | `/heart-attack-prediction/` | 13 values | KNN | true or false (true means at risk) |
+| Parkinson's disease | `/parkinson-disease/` | 20 voice measures | SVM | "Parkinson's Disease" or "No Parkinson's Disease" |
+| Brain tumor | `/brain-tumour/` | JPG or PNG image | Keras image model | one of 3 tumor types or no tumor, with confidence |
+| Skin cancer | `/skin-cancer/` | image | ResNet50 | benign or malignant, with confidence |
 
-> The increasing prevalence of chronic diseases and the complexity of medical diagnosis often lead to delays, misinterpretations, and a heavy burden on healthcare systems. Accessible and accurate early detection is crucial for effective treatment and improved patient outcomes.
+The page also has a small chatbot. It gives fixed replies to a few keywords and does not use AI.
 
-MedX offers an elegant solution by leveraging state-of-the-art machine learning models to assist in the early identification of potential health issues. Our platform empowers users with preliminary information, fostering proactive health management and facilitating timely medical consultations.
+## How it works
 
-### Inferred Architecture
-MedX is structured as a robust, full-stack application designed for scalability and maintainability. It comprises:
-*   **Frontend:** A dynamic and interactive user interface built with the **Laravel** framework, featuring modern web technologies like **Vite** and **Tailwind CSS**. This layer handles user interactions, data presentation, and integrates an intelligent chatbot for guided assistance.
-*   **Backend:** A powerful **Django REST API** serving as the core intelligence hub. This backend hosts and exposes a suite of advanced **Machine Learning models** specialized in various medical diagnostic predictions. It manages data processing, model inference, and secure API endpoints.
+1. The Django backend loads all five models when it starts.
+2. Each endpoint checks its input. Images are resized, and the diabetes and Parkinson's values are scaled.
+3. The model runs and the API returns the prediction as JSON. The prediction endpoints do not save anything to the database.
+4. The front end is one Laravel page with plain JavaScript. It builds the form for the condition you pick and shows the reply.
 
-This decoupled architecture ensures that the user experience is fluid and responsive, while the diagnostic capabilities are robust, high-performing, and easily extensible.
+Our October 2025 paper on ResearchGate reports 76.5 to 93.8 percent accuracy on public datasets. This repo has no training or test code, so those numbers cannot be checked for this earlier version. The paper is called "MedX: An Integrated Multi-Disease Prediction System Combining Machine Learning and Deep Learning for Healthcare Applications".
 
----
+## Tech
 
-## ✨ Key Features
+Python, Django REST Framework, TensorFlow and Keras, scikit-learn, OpenCV, Pillow, Laravel 11 and JavaScript.
 
-MedX is engineered to provide a comprehensive and user-centric diagnostic experience:
+## Run the API
 
-*   **Multi-Modal AI Diagnostics:** Leverages diverse machine learning models to provide predictions and insights for a range of conditions including:
-    *   **Heart Attack Risk Prediction:** Utilizing models like KNN for data-driven risk assessment.
-    *   **Skin Cancer Detection:** Employing image processing and deep learning for preliminary lesion analysis.
-    *   **Parkinson's Disease Prediction:** Harnessing SVM models for early indication based on input data.
-    *   **Brain Tumour Detection:** Utilizing advanced deep learning models (e.g., ResNet50, Keras models) for image-based anomaly detection.
-    *   **Diabetes Prediction:** Applying ML models like SVM for risk evaluation.
-*   **Intuitive User Interface:** A modern, responsive web application built with Laravel and styled with Tailwind CSS, ensuring a seamless and engaging user experience across devices.
-*   **Intelligent Chatbot Integration:** An integrated BotMan-powered chatbot provides interactive assistance, guides users through the diagnostic process, and offers quick access to information.
-*   **Scalable & Modular Backend:** A well-structured Django REST Framework API allows for easy integration of new machine learning models and ensures high availability and performance for diagnostic requests.
-*   **Robust Data Management:** Secure and efficient handling of user data and diagnostic inputs, ensuring privacy and reliability throughout the prediction process.
+You need Python 3.10 to 3.12. The model files are in the repo and take about 210 MB. The code does not load about half of that.
 
----
-
-## 🛠️ Tech Stack & Architecture
-
-MedX is built upon a foundation of cutting-edge technologies, carefully selected for performance, reliability, and developer experience.
-
-| Technology            | Purpose                                   | Why it was Chosen                                                                      |
-| :-------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------- |
-| **Laravel (PHP)**     | Frontend Web Framework                    | For its robust MVC architecture, rapid development capabilities, and extensive ecosystem. |
-| **Django (Python)**   | Backend Web Framework                     | Provides a "batteries-included" approach, excellent REST API support, and seamless ML integration. |
-| **Python**            | Backend Logic & Machine Learning          | The industry-standard language for AI/ML development, offering powerful libraries and tools. |
-| **TensorFlow/Keras**  | Deep Learning Framework                   | For building and deploying high-performance neural network models, especially for image-based diagnostics. |
-| **Scikit-learn**      | Machine Learning Library                  | Essential for traditional machine learning algorithms used in predictive modeling (e.g., SVM, KNN). |
-| **Django REST Framework** | API Development                           | For building powerful, flexible, and scalable RESTful APIs that expose ML model functionalities. |
-| **Vite**              | Frontend Build Tool                       | Delivers blazing-fast development server performance, hot module replacement, and optimized production builds. |
-| **Tailwind CSS**      | Utility-First CSS Framework               | Enables rapid UI development with highly customizable classes, ensuring consistent and modern styling. |
-| **BotMan (PHP)**      | Chatbot Framework                         | For easily integrating and managing conversational interfaces, enhancing user interaction within the frontend. |
-| **SQLite**            | Development/Local Database                | A lightweight, file-based database ideal for local development and testing, requiring minimal setup. |
-
----
-
-## 🚀 Getting Started
-
-Follow these steps to get MedX up and running on your local machine.
-
-### Prerequisites
-
-Ensure you have the following software installed:
-
-*   **Python:** Version 3.8+
-*   **Node.js:** Version 18+ (includes `npm`)
-*   **Composer:** PHP dependency manager
-*   **PHP:** Version 8.1+
-*   **Git:** Version Control System
-
-### Installation
-
-1.  **Clone the Repository:**
-    ```bash
-    git clone https://github.com/your-username/MedX.git
-    cd MedX
-    ```
-
-2.  **Backend Setup:**
-    ```bash
-    cd Backend
-
-    # Create and activate a Python virtual environment
-    python -m venv venv
-    # On macOS/Linux:
-    source venv/bin/activate
-    # On Windows:
-    # venv\Scripts\activate
-
-    # Install Python dependencies (Note: A requirements.txt is not provided in source,
-    # so we infer common dependencies. You might need to adjust based on your exact setup.)
-    pip install django djangorestframework numpy pandas scikit-learn tensorflow scikit-image pillow
-
-    # Apply database migrations
-    python manage.py makemigrations
-    python manage.py migrate
-
-    cd .. # Navigate back to the root directory
-    ```
-
-3.  **Frontend Setup:**
-    ```bash
-    cd Frontend
-
-    # Install PHP dependencies
-    composer install
-
-    # Install Node.js dependencies
-    npm install
-
-    # Configure environment variables
-    cp .env.example .env
-    # Open the .env file and set up your application's base URL (APP_URL)
-    # and ensure API_BASE_URL points to your Django backend (e.g., http://localhost:8000)
-
-    # Generate an application key
-    php artisan key:generate
-
-    # Build frontend assets for production (optional for dev server)
-    npm run build
-
-    cd .. # Navigate back to the root directory
-    ```
-
----
-
-## 🔧 Usage
-
-Once installed, you can start the MedX backend API and frontend application.
-
-1.  **Start the Backend Server:**
-    ```bash
-    cd Backend
-    source venv/bin/activate # Activate virtual environment if not already active
-    python manage.py runserver
-    # The Django backend API will typically be available at http://localhost:8000/
-    ```
-
-2.  **Start the Frontend Development Server:**
-    ```bash
-    cd Frontend
-    npm run dev
-    # The Laravel frontend development server will usually be available at http://localhost:5173/ (or similar Vite port)
-    # Open this URL in your web browser to access MedX.
-    ```
-
-    *   For a production setup, you would typically run `php artisan serve` or configure a web server like Nginx/Apache to serve the `public/` directory after running `npm run build`.
-
-### Example API Request (Skin Cancer Detection)
-
-To interact with the backend API directly (e.g., for image-based diagnostics), you can use `curl` or any API client. Here's an example for the inferred Skin Cancer prediction endpoint:
+There is no `requirements.txt` yet, so install the packages by name. Keep scikit-learn at 1.4.2, because the server log shows the models were saved with that version.
 
 ```bash
-# Ensure your backend server is running (http://localhost:8000/)
-# Replace 'path/to/your/image.jpg' with the actual path to a skin lesion image file.
-curl -X POST \
-  -H "Content-Type: multipart/form-data" \
-  -F "image=@path/to/your/image.jpg" \
-  http://localhost:8000/skinCancer/predict/
+git clone https://github.com/Darsh-8/MedX.git
+cd MedX/Backend
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install "django==5.1.*" djangorestframework django-cors-headers numpy pillow opencv-python "scikit-learn==1.4.2" tensorflow
+python manage.py runserver
 ```
-*Note: The exact API endpoints may vary based on your backend's `urls.py` configuration.*
 
----
+Start it from the `Backend` folder, because the model paths depend on it. Then try it from a second terminal (Git Bash on Windows) with made-up values and an image of your own:
 
-## 🤝 Contributing
+```bash
+curl -X POST http://127.0.0.1:8000/diabetes-prediction/ \
+  -H "Content-Type: application/json" \
+  -d '{"Pregnancies": 2, "Glucose": 120, "BloodPressure": 70, "SkinThickness": 20, "Insulin": 80, "BMI": 28.5, "DiabetesPedigreeFunction": 0.4, "Age": 35}'
 
-We welcome and encourage contributions to MedX! Whether it's adding new diagnostic models, improving the UI, fixing bugs, or enhancing documentation, your efforts are highly appreciated.
+curl -X POST http://127.0.0.1:8000/skin-cancer/ -F "image=@photo.jpg"
+```
 
-To contribute:
+## Run the page
 
-1.  **Fork** the repository on GitHub.
-2.  **Clone** your forked repository: `git clone https://github.com/your-username/MedX.git`
-3.  **Create a new branch** for your feature or bug fix: `git checkout -b feature/your-feature-name`
-4.  **Make your changes**, ensuring code quality and adherence to best practices.
-5.  **Test your changes** thoroughly.
-6.  **Commit your changes** with clear and descriptive messages.
-7.  **Push** your branch to your forked repository.
-8.  **Open a Pull Request** to the `main` branch of the original MedX repository, describing your changes and their benefits.
+You need PHP 8.2 or newer with SQLite support, and Composer. Open another terminal in the `MedX` folder:
 
-Please ensure your code adheres to the project's coding standards.
+```bash
+cd Frontend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate        # say yes if it asks to create the SQLite file
+php artisan serve --port=8001
+```
 
----
+Then open `http://127.0.0.1:8001`. The page still calls the hosted copy, not your local API, and shows only an error if that copy is offline. To use your local API, change both `fetch` addresses in `Frontend/public/script.js` to `http://127.0.0.1:8000/${selectedDisease}/`. The local paths have no `/api` part.
 
-## 📝 License
+## Limits and known problems
 
-MedX is distributed under the MIT License. See the `LICENSE` file in the root of the repository for more information.
+- **Parkinson's results are not reliable.** The form sends 20 values and the backend adds two zeros at the end to reach 22. In the standard public dataset the two missing values sit in the middle, so the ten values after them probably reach the model in the wrong place.
+- **Heart attack results may be wrong.** The form sends 0 for male and 1 for female. The usual public dataset does the opposite.
+- If the brain tumor model is less than 50 percent sure, the page shows a general error instead of saying so.
+- The page calls itself MedAI and mentions X-rays and drag and drop. There is no X-ray model, and you have to click to pick a file.
+- Do not set the `MODEL_PATH` environment variable. The brain tumor, diabetes and heart attack models all read it, so one value cannot suit all three.
+- There are no user accounts. The settings in this repo are for running it on your own computer.
+- We wrote no automated tests, and the repo has no record of testing with doctors or patients.
 
----
+## Credits
+
+- [Yash Joshi](https://github.com/ironmark72): front end developer and AI specialist.
+- [Darsh Thakkar](https://github.com/Darsh-8): project lead and backend developer.
+- The front end started from the standard Laravel template. The page's stylesheet includes Webflow code, and its fonts and images load from a Webflow site. Those parts are not our work.
+
+Our own code is under the [MIT License](LICENSE).
